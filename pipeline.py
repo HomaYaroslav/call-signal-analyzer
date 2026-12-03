@@ -1,0 +1,47 @@
+import json, os, sys, time
+from faster_whisper import WhisperModel
+from pyannote.audio import Pipeline
+
+def run(path, model_size="small", language="uk"):
+    diar_pipe = Pipeline.from_pretrained(
+        "pyannote/speaker-diarization-3.1", use_auth_token=os.environ["HF_TOKEN"])
+    asr = WhisperModel(model_size, device="cpu", compute_type="int8")
+
+    t = {}
+    s = time.time()
+    diar = diar_pipe(path)
+    t["diarization"] = time.time() - s
+    turns = [{"start": round(seg.start, 2), "end": round(seg.end, 2), "speaker": spk}
+             for seg, _, spk in diar.itertracks(yield_label=True)]
+
+    s = time.time()
+    segs, info = asr.transcribe(path, language=language, word_timestamps=True, vad_filter=True)
+    words = [{"start": w.start, "end": w.end, "word": w.word.strip()}
+             for seg in segs for w in seg.words]
+    t["asr"] = time.time() - s
+
+    def speaker_at(x):
+        for turn in turns:
+            if turn["start"] <= x <= turn["end"]:
+                return turn["speaker"]
+        return None
+
+    for w in words:
+        w["speaker"] = speaker_at((w["start"] + w["end"]) / 2)
+
+    transcript = []
+    for w in words:
+        if transcript and transcript[-1]["speaker"] == w["speaker"]:
+            transcript[-1]["text"] += " " + w["word"]
+            transcript[-1]["end"] = w["end"]
+        else:
+            transcript.append({"speaker": w["speaker"], "start": w["start"],
+                               "end": w["end"], "text": w["word"]})
+
+    total = sum(t.values())
+    return {"duration": info.duration, "timings": t, "rtf": total / info.duration,
+            "turns": turns, "words": words, "transcript": transcript}
+
+if __name__ == "__main__":
+    result = run(sys.argv[1])
+    print(json.dumps(result, ensure_ascii=False, indent=2))
