@@ -10,7 +10,7 @@ DEMO = {
     "turns": [{"start": 0, "end": 6, "speaker": "A"},
               {"start": 5, "end": 12, "speaker": "B"},
               {"start": 15, "end": 20, "speaker": "A"}],
-    "words": [{"start": 0, "end": 1}, {"start": 11, "end": 12}, {"start": 15, "end": 16}],
+    "words": [{"start": i, "end": i + 0.8} for i in list(range(12)) + list(range(15, 20))],
     "transcript": [
         {"speaker": "A", "start": 0, "end": 6, "text": "Добрий день, чим можу вам допомогти?"},
         {"speaker": "B", "start": 5, "end": 12, "text": "Так, у мене проблема з рахунком, і я вже втретє дзвоню з цього питання."},

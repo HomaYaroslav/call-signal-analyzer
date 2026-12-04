@@ -11,7 +11,6 @@ def find_events(result, silence_s=2.0, overlap_s=0.3, fast_ratio=1.4):
     events = []
     turns = sorted(result["turns"], key=lambda t: t["start"])
 
-    # overlap and interruption: from diarization turns
     for i, a in enumerate(turns):
         for b in turns[i + 1:]:
             if b["start"] >= a["end"]:
@@ -25,14 +24,12 @@ def find_events(result, silence_s=2.0, overlap_s=0.3, fast_ratio=1.4):
             if b["end"] > a["end"]:
                 events.append(ev(b["start"], a["end"], b["speaker"], "interruption", conf(dur, overlap_s)))
 
-    # long silence: gap between consecutive words
     words = result["words"]
     for w1, w2 in zip(words, words[1:]):
         gap = w2["start"] - w1["end"]
         if gap > silence_s:
             events.append(ev(w1["end"], w2["start"], None, "long_silence", conf(gap, silence_s)))
 
-    # fast speech: words per second vs this speaker's median
     rates = {}
     for seg in result["transcript"]:
         dur = seg["end"] - seg["start"]
