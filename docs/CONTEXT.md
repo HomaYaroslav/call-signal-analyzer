@@ -36,7 +36,7 @@
 - [ ] pipeline.py перевірено на реальному аудіо
 - [x] events.py
 - [x] features.py
-- [ ] app.py перевірено запуском
+- [x] app.py перевірено запуском
 - [ ] дані і annotation guideline
 - [ ] експерименти (WER/CER small vs base, DER pyannote vs SpeechBrain, F1/AUROC правил, симуляція 8 кГц)
 - [ ] classifier.py (логістична регресія/LightGBM на ознаках, потім маленький MLP)
