@@ -32,16 +32,17 @@
 
 ## Статус
 - [x] репозиторій створено і підключено
-- [x] середовище встановлено (імпорт faster_whisper, pyannote.audio працює)
+- [x] середовище встановлено 
 - [ ] pipeline.py перевірено на реальному аудіо
 - [x] events.py
 - [x] features.py
 - [x] app.py перевірено запуском
-- [ ] дані і annotation guideline
-- [ ] експерименти (WER/CER small vs base, DER pyannote vs SpeechBrain, F1/AUROC правил, симуляція 8 кГц)
-- [ ] classifier.py (логістична регресія/LightGBM на ознаках, потім маленький MLP)
-- [ ] профілювання (RTF, RAM по етапах)
-- [ ] звіт (error analysis, fairness, етика), презентація, README
+- [ ] дані (mini-dataset і labels.csv)
+- [x] experiments/evaluate.py (precision, recall, F1, FPR,)
+- [ ] експерименти 
+- [ ] classifier.py 
+- [ ] профілювання 
+- [ ] звіт 
 
 ## Вимоги користувача до відповідей
 Українською, прості мінімальні рішення, мінімальні правки, простий текст без зайвого форматування, короткі покрокові інструкції для терміналу.
