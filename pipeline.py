@@ -3,13 +3,18 @@ from faster_whisper import WhisperModel
 from pyannote.audio import Pipeline
 
 def run(path, model_size="small", language="uk"):
-    diar_pipe = Pipeline.from_pretrained(
-        "pyannote/speaker-diarization-3.1", use_auth_token=os.environ["HF_TOKEN"])
+    name = "pyannote/speaker-diarization-3.1"
+    tok = os.environ["HF_TOKEN"]
+    try:
+        diar_pipe = Pipeline.from_pretrained(name, token=tok)
+    except TypeError:
+        diar_pipe = Pipeline.from_pretrained(name, use_auth_token=tok)
     asr = WhisperModel(model_size, device="cpu", compute_type="int8")
 
     t = {}
     s = time.time()
     diar = diar_pipe(path)
+    diar = getattr(diar, "speaker_diarization", diar)
     t["diarization"] = time.time() - s
     turns = [{"start": round(seg.start, 2), "end": round(seg.end, 2), "speaker": spk}
              for seg, _, spk in diar.itertracks(yield_label=True)]
