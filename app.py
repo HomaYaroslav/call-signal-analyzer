@@ -47,7 +47,7 @@ def analyze(path, saved=False):
     if saved:
         import json
         from features import raised_voice_events
-        result = json.load(open("out.json", encoding="utf-8"))
+        result = json.load(open("out_2spk.json", encoding="utf-8"))
         audio, sr = sf.read("test.wav")
         events = find_events(result) + raised_voice_events(audio, sr, result["turns"])
         events.sort(key=lambda e: e["start"])
