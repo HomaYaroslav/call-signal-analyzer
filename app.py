@@ -43,8 +43,15 @@ def timeline(result, events):
             html += row(kind, bars)
     return html
 
-def analyze(path):
-    if path is None:
+def analyze(path, saved=False):
+    if saved:
+        import json
+        from features import raised_voice_events
+        result = json.load(open("out.json", encoding="utf-8"))
+        audio, sr = sf.read("test.wav")
+        events = find_events(result) + raised_voice_events(audio, sr, result["turns"])
+        events.sort(key=lambda e: e["start"])
+    elif path is None:
         result = DEMO
         events = find_events(result) + [{"start": 8, "end": 10, "speaker": "B",
                                          "event": "raised_voice", "confidence": 0.8}]
@@ -72,6 +79,7 @@ with gr.Blocks(title="Call Signal Analyzer", theme=gr.themes.Soft()) as app:
     with gr.Row():
         run_btn = gr.Button("Аналізувати", variant="primary")
         demo_btn = gr.Button("Показати приклад")
+        saved_btn = gr.Button("Показати збережений результат")
     metrics = gr.Markdown()
     tl = gr.HTML()
     table = gr.Dataframe(headers=["start", "end", "speaker", "event", "confidence"], label="Події")
@@ -79,6 +87,7 @@ with gr.Blocks(title="Call Signal Analyzer", theme=gr.themes.Soft()) as app:
     outs = [metrics, tl, table, text]
     run_btn.click(analyze, audio, outs)
     demo_btn.click(lambda: analyze(None), None, outs)
+    saved_btn.click(lambda: analyze(None, True), None, outs)
 
 if __name__ == "__main__":
     app.launch()
