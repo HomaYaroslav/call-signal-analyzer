@@ -4,6 +4,8 @@ from scipy.signal import resample_poly
 from faster_whisper import WhisperModel
 from pyannote.audio import Pipeline
 
+_cache = {}
+
 def load_audio(path):
     audio, sr = sf.read(path, dtype="float32")
     if audio.ndim > 1:
@@ -13,14 +15,24 @@ def load_audio(path):
         audio = resample_poly(audio, 16000 // g, sr // g).astype("float32")
     return audio
 
+def models(model_size):
+    if "diar" not in _cache:
+        name = "pyannote/speaker-diarization-3.1"
+        tok = os.environ["HF_TOKEN"]
+        try:
+            pipe = Pipeline.from_pretrained(name, token=tok)
+        except TypeError:
+            pipe = Pipeline.from_pretrained(name, use_auth_token=tok)
+        import torch
+        if torch.cuda.is_available():
+            pipe.to(torch.device("cuda"))
+        _cache["diar"] = pipe
+    if model_size not in _cache:
+        _cache[model_size] = WhisperModel(model_size, device="cpu", compute_type="int8")
+    return _cache["diar"], _cache[model_size]
+
 def run(path, model_size="small", language="uk", num_speakers=None):
-    name = "pyannote/speaker-diarization-3.1"
-    tok = os.environ["HF_TOKEN"]
-    try:
-        diar_pipe = Pipeline.from_pretrained(name, token=tok)
-    except TypeError:
-        diar_pipe = Pipeline.from_pretrained(name, use_auth_token=tok)
-    asr = WhisperModel(model_size, device="cpu", compute_type="int8")
+    diar_pipe, asr = models(model_size)
 
     t = {}
     s = time.time()
