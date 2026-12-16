@@ -13,7 +13,7 @@ def load_audio(path):
         audio = resample_poly(audio, 16000 // g, sr // g).astype("float32")
     return audio
 
-def run(path, model_size="small", language="uk"):
+def run(path, model_size="small", language="uk", num_speakers=None):
     name = "pyannote/speaker-diarization-3.1"
     tok = os.environ["HF_TOKEN"]
     try:
@@ -24,7 +24,7 @@ def run(path, model_size="small", language="uk"):
 
     t = {}
     s = time.time()
-    diar = diar_pipe(path)
+    diar = diar_pipe(path, num_speakers=num_speakers)
     diar = getattr(diar, "speaker_diarization", diar)
     t["diarization"] = time.time() - s
     turns = [{"start": round(seg.start, 2), "end": round(seg.end, 2), "speaker": spk}
@@ -59,7 +59,7 @@ def run(path, model_size="small", language="uk"):
             "turns": turns, "words": words, "transcript": transcript}
 
 if __name__ == "__main__":
-    result = run(sys.argv[1])
+    result = run(sys.argv[1], num_speakers=int(sys.argv[3]) if len(sys.argv) > 3 else None)
     out = sys.argv[2] if len(sys.argv) > 2 else "out.json"
     open(out, "w", encoding="utf-8").write(json.dumps(result, ensure_ascii=False, indent=2))
     print("saved", out)
