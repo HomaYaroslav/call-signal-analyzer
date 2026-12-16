@@ -10,6 +10,8 @@ rows = []
 for f in sorted(os.listdir("data/clips")):
     path = "data/clips/" + f
     r = run(path, num_speakers=2)
+    os.makedirs("data/results", exist_ok=True)
+    open("data/results/" + f + ".json", "w", encoding="utf-8").write(__import__("json").dumps(r, ensure_ascii=False))
     audio, sr = sf.read(path)
     found = {e["event"] for e in find_events(r) + raised_voice_events(audio, sr, r["turns"])}
     rows.append([f] + [int(e in found) for e in EVENTS])

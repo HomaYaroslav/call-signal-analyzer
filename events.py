@@ -37,7 +37,8 @@ def find_events(result, silence_s=2.0, overlap_s=0.3, fast_ratio=1.4):
         if dur >= 2 and n >= 5:
             rates.setdefault(seg["speaker"], []).append((seg, n / dur))
     for spk, items in rates.items():
-        base = median(r for _, r in items)
+        pool = items if len(items) >= 4 else [x for v in rates.values() for x in v]
+        base = median(r for _, r in pool)
         for seg, r in items:
             if r > fast_ratio * base:
                 events.append(ev(seg["start"], seg["end"], spk, "fast_speech", conf(r / base, fast_ratio)))
