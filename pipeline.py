@@ -1,6 +1,17 @@
-import json, os, sys, time
+import json, math, os, sys, time
+import soundfile as sf
+from scipy.signal import resample_poly
 from faster_whisper import WhisperModel
 from pyannote.audio import Pipeline
+
+def load_audio(path):
+    audio, sr = sf.read(path, dtype="float32")
+    if audio.ndim > 1:
+        audio = audio.mean(axis=1)
+    if sr != 16000:
+        g = math.gcd(16000, sr)
+        audio = resample_poly(audio, 16000 // g, sr // g).astype("float32")
+    return audio
 
 def run(path, model_size="small", language="uk"):
     name = "pyannote/speaker-diarization-3.1"
@@ -20,7 +31,7 @@ def run(path, model_size="small", language="uk"):
              for seg, _, spk in diar.itertracks(yield_label=True)]
 
     s = time.time()
-    segs, info = asr.transcribe(path, language=language, word_timestamps=True, vad_filter=True)
+    segs, info = asr.transcribe(load_audio(path), language=language, word_timestamps=True, vad_filter=True)
     words = [{"start": w.start, "end": w.end, "word": w.word.strip()}
              for seg in segs for w in seg.words]
     t["asr"] = time.time() - s
