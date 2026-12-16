@@ -44,4 +44,6 @@ def run(path, model_size="small", language="uk"):
 
 if __name__ == "__main__":
     result = run(sys.argv[1])
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    out = sys.argv[2] if len(sys.argv) > 2 else "out.json"
+    open(out, "w", encoding="utf-8").write(json.dumps(result, ensure_ascii=False, indent=2))
+    print("saved", out)
