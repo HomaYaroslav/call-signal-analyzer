@@ -39,6 +39,7 @@
 - [x] features.py
 - [x] app.py перевірено запуском
 - [ ] дані (mini-dataset і labels.csv)
+- [x] «симуляція телефона: interruption F1 0.80 → 0.60
 - [x] experiments/evaluate.py (precision, recall, F1, FPR,)
 - [ ] експерименти 
 - [ ] classifier.py 
