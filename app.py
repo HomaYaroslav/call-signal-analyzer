@@ -43,7 +43,7 @@ def timeline(result, events):
             html += row(kind, bars)
     return html
 
-def analyze(path, saved=False):
+def analyze(path, saved=False, n="2"):
     if saved:
         import json
         from features import raised_voice_events
@@ -58,7 +58,7 @@ def analyze(path, saved=False):
     else:
         from pipeline import run
         from features import raised_voice_events
-        result = run(path)
+        result = run(path, num_speakers=None if n == "авто" else int(n))
         audio, sr = sf.read(path)
         events = find_events(result) + raised_voice_events(audio, sr, result["turns"])
         events.sort(key=lambda e: e["start"])
@@ -75,7 +75,8 @@ with gr.Blocks(title="Call Signal Analyzer", theme=gr.themes.Soft()) as app:
     gr.Markdown("# Call Signal Analyzer\n"
                 "Аудіо → транскрипт, мовці, таймлайн подій з confidence. "
                 "Показує лише спостережувані сигнали цього запису, а не оцінює людей.")
-    audio = gr.Audio(type="filepath", label="Аудіо (wav)")
+    audio = gr.Audio(type="filepath", sources=["microphone", "upload"], label="Запиши голос або завантаж wav")
+    speakers = gr.Radio(["авто", "1", "2", "3"], value="2", label="Кількість мовців")
     with gr.Row():
         run_btn = gr.Button("Аналізувати", variant="primary")
         demo_btn = gr.Button("Показати приклад")
@@ -85,7 +86,7 @@ with gr.Blocks(title="Call Signal Analyzer", theme=gr.themes.Soft()) as app:
     table = gr.Dataframe(headers=["start", "end", "speaker", "event", "confidence"], label="Події")
     text = gr.Textbox(lines=8, label="Транскрипт")
     outs = [metrics, tl, table, text]
-    run_btn.click(analyze, audio, outs)
+    run_btn.click(lambda p, n: analyze(p, False, n), [audio, speakers], outs)
     demo_btn.click(lambda: analyze(None), None, outs)
     saved_btn.click(lambda: analyze(None, True), None, outs)
 

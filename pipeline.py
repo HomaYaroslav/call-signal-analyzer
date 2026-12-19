@@ -1,3 +1,10 @@
+import sys, types
+try:
+    import av
+except Exception:
+    sys.modules["av"] = types.ModuleType("av")
+
+
 import json, math, os, sys, time
 import soundfile as sf
 from scipy.signal import resample_poly
