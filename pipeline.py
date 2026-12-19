@@ -56,10 +56,14 @@ def run(path, model_size="small", language="uk", num_speakers=None):
     t["asr"] = time.time() - s
 
     def speaker_at(x):
+        best, dist = None, 1e9
         for turn in turns:
             if turn["start"] <= x <= turn["end"]:
                 return turn["speaker"]
-        return None
+            d = min(abs(x - turn["start"]), abs(x - turn["end"]))
+            if d < dist:
+                best, dist = turn["speaker"], d
+        return best if dist < 0.5 else None
 
     for w in words:
         w["speaker"] = speaker_at((w["start"] + w["end"]) / 2)

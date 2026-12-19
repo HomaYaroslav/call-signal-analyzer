@@ -1,4 +1,5 @@
 import gradio as gr
+import traceback
 import soundfile as sf
 from events import find_events
 
@@ -71,6 +72,15 @@ def analyze(path, saved=False, n="2"):
                      for s in result["transcript"])
     return metrics, timeline(result, events), table, text
 
+def run_audio(p, n):
+    if not p:
+        return "Спочатку запиши голос і натисни Stop", "", [[None] * 5], ""
+    try:
+        return analyze(p, False, n)
+    except Exception as e:
+        traceback.print_exc()
+        return "Помилка: " + str(e), "", [[None] * 5], ""
+
 with gr.Blocks(title="Call Signal Analyzer", theme=gr.themes.Soft()) as app:
     gr.Markdown("# Call Signal Analyzer\n"
                 "Аудіо → транскрипт, мовці, таймлайн подій з confidence. "
@@ -86,7 +96,7 @@ with gr.Blocks(title="Call Signal Analyzer", theme=gr.themes.Soft()) as app:
     table = gr.Dataframe(headers=["start", "end", "speaker", "event", "confidence"], label="Події")
     text = gr.Textbox(lines=8, label="Транскрипт")
     outs = [metrics, tl, table, text]
-    run_btn.click(lambda p, n: analyze(p, False, n), [audio, speakers], outs)
+    run_btn.click(run_audio, [audio, speakers], outs)
     demo_btn.click(lambda: analyze(None), None, outs)
     saved_btn.click(lambda: analyze(None, True), None, outs)
 

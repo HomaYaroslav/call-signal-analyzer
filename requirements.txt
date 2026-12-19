@@ -6,3 +6,4 @@ speechbrain<1.1
 gradio
 jiwer
 scikit-learn
+huggingface_hub>=0.33,<1.0
